@@ -34,23 +34,28 @@ Note which types you can't read. They go under "What this didn't check".
     SELECT hs_object_source_detail_1, hs_object_source_label, COUNT(*) FROM CONTACT
     GROUP BY hs_object_source_detail_1, hs_object_source_label
 
-Repeat for each type. If a type has no source properties, say so in the report.
+Repeat for each type. Some types have no source properties, block them or leave them blank. List those in the report as types where you couldn't tell who made the records.
 
 - Keep every row where the source label contains INTEGRATION. That includes private apps and sync apps. Imports, forms, workflows and people aren't apps, but step 6 needs them.
 - The app's name is in `hs_object_source_detail_1`. When it's blank, read the change history on a few of those records to find the app. If the history doesn't say, call it "Unnamed app".
+- Grouped results can show app names in lowercase. Read one record for each app to get the real spelling, and use that in the report.
 - Apps get renamed. If two names are clearly the same app, combine them and say so.
 - For each app and type, get counts by month. Filter to one app and group by month. Never group by more than two properties, because the connector can drop a third without an error.
 - Check that the months add up to the total.
 
 ## 4. Find the apps that only change records
 
-An app can update thousands of records without creating any, so step 3 misses it. For each type that has records, pull the full property history on about 40 records changed recently that weren't created by an app. Look for changes whose source is an integration and note the app name. Add every new app to the list.
+An app can update thousands of records without creating any, so step 3 misses it. For each type that has records, pull the full property history on about 40 records changed recently that weren't created by an app. Look for changes whose source is an integration and note the app name. Add every new app to the list, and note when it last changed something. An app from step 3 can turn up here too, on a type where it creates nothing. Add that type to what it does.
 
-HubSpot's own features also change properties, such as data enrichment, HubSpot AI and calculated values. List them separately from connected apps.
+To find recent records, sort by the last modified date. Its name differs by type: contacts often use `lastmodifieddate` and most others `hs_lastmodifieddate`. If one is refused, look up the other. Ask for only the ID and that date, because full records fill up the chat.
+
+A recent sample misses an app that stopped months ago. Also look through the property names for ones that belong to an outside system, such as an invoice number or an ID from another tool. If any are filled in, read the history on those records.
+
+HubSpot's own features also change properties, such as Data Enrichment, HubSpot AI, Company Insights, CRM Setting, HubSpot Processing and HubSpot Calculation. List them separately from connected apps.
 
 ## 5. Find which properties each app sets
 
-1. List every property on each type that has records, including custom ones. Drop the calculated and read-only ones, because apps can't set those.
+1. List every property on each type that has records, including custom ones. Drop the ones HubSpot fills in itself, such as calculated values, analytics, counts and time in stage. The list may not mark them, so go by the name and description. Keep any you aren't sure about.
 2. For each app and type, take five records or more spread from the app's first month to its last. For apps that only change records, use the ones from step 4.
 3. Read the change history for every property on that list, in batches the tool allows (often 25 properties and 20 records at a time).
 4. Write down each property the app set and the value it usually sets.
@@ -63,9 +68,10 @@ Run each check on every app and type it could apply to.
 
 - **Two apps setting the same property.** Take every property that two or more apps set in step 5, whatever it is. Count the records where the current value isn't the one the app usually sets, then read that property's history on them. If there are more than 200, read 200 and say so. It only counts when both apps set it on the same record. Values that go back and forth come first. Many changes within a few minutes are usually one planned cleanup, so say that and don't call it damage. Filling in a blank isn't a problem.
 - **The same thing added twice.** Two records with the same person, time, title, number or amount, from two apps or from one. Ignore prefixes that apps add to titles.
+- **One field holding several records' values.** An app that copies details from many records into one field on another, such as two invoices both writing their number to the same deal. The values keep overwriting each other.
 - **Records going to someone who left.** Compare the owners on each app's records with the list of deactivated users.
 - **Records nobody acts on.** Tasks, tickets, deals or custom records an app keeps adding that stay open past their date.
-- **An app that stopped.** Nothing new for much longer than its usual gap. Look at what it left behind, such as invoices still marked overdue. The outside system has the real status, so say these may be out of date.
+- **An app that stopped.** Nothing created or changed for much longer than its usual gap. Use its last change from steps 4 and 5, not only the last record it created. Look at what it left behind, such as invoices still marked overdue. The outside system has the real status, so say these may be out of date.
 - **Records that aren't real people or companies.** Meeting rooms, shared inboxes and no-reply addresses added as contacts.
 - **Sudden jumps.** One day or month with far more records than normal.
 
